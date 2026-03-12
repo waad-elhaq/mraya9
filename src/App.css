@@ -1,0 +1,74 @@
+html,
+body{
+  margin: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #FF9644 #fffdf1;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar{
+  width: 10px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track{
+  background: #fffdf1;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb{
+  background: #FF9644;
+  border-radius: 999px;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover{
+  background: #562f00;
+}
+
+.page-content{
+  position: relative;
+  overflow: hidden;
+  padding: 0 48px;
+}
+
+.page-content::before{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/background.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(4px);
+  transform: scale(1.03);
+}
+
+.page-content-inner{
+  position: relative;
+  z-index: 1;
+}
+
+.top-menu-logo-link{
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+#topMenuLogo{
+  display: block;
+  width: 60px;
+  margin-right: 30px;
+}
+
+#mrayakLogoBody{
+  width: 30vw;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 40px;
+}
+
+.ant-carousel{
+  --ant-color-bg-container: #562F00;
+}
