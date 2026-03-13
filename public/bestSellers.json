@@ -2,28 +2,28 @@
   {
     "id": "bs-001",
     "title": "Mray9a standard",
-    "description": "Miroir artisanal avec finition bois clair, ideal pour salon et entree.",
+    "description": "Dessert artisanal leger et cremeux, parfait pour une pause sucree.",
     "price": "5TND",
     "avatar": "/mrayakStandard.png"
   },
   {
     "id": "bs-002",
     "title": "Mray9a pistache",
-    "description": "Design moderne avec cadre noir mat, parfait pour chambre ou bureau.",
+    "description": "Dessert a la pistache avec une texture fondante et un gout riche.",
     "price": "7TND",
     "avatar": "mrayakPistache.png"
   },
   {
     "id": "bs-003",
     "title": "Mray9a banane",
-    "description": "Edition premium avec details graves et style marocain contemporain.",
+    "description": "Dessert a la banane, doux et genereux, ideal pour les amateurs de fruits.",
     "price": "10TND",
     "avatar": "mrayakBanane.png"
   },
   {
     "id": "bs-003",
     "title": "Jwejm royale",
-    "description": "Edition premium avec details graves et style marocain contemporain.",
+    "description": "Dessert signature de la maison, gourmand et raffine pour les grandes envies.",
     "price": "10TND",
     "avatar": "jwejm.png"
   }
