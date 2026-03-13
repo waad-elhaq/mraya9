@@ -1,8 +1,28 @@
+@import url('https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&family=Playpen+Sans+Arabic:wght@100..800&display=swap');
+
 html,
 body{
   margin: 0;
+  min-height: 100%;
   scrollbar-width: thin;
   scrollbar-color: #FF9644 #fffdf1;
+}
+
+body{
+  background-image: url('/backgroundBlurred.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.ant-layout,
+.ant-layout-content{
+  background: transparent;
+}
+
+*{
+  font-family: 'dynapuff', sans-serif;
 }
 
 html::-webkit-scrollbar,
@@ -28,25 +48,11 @@ body::-webkit-scrollbar-thumb:hover{
 
 .page-content{
   position: relative;
-  overflow: hidden;
   padding: 0 48px;
-}
-
-.page-content::before{
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url('/background.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  filter: blur(4px);
-  transform: scale(1.03);
 }
 
 .page-content-inner{
   position: relative;
-  z-index: 1;
 }
 
 .top-menu-logo-link{
@@ -58,7 +64,6 @@ body::-webkit-scrollbar-thumb:hover{
 #topMenuLogo{
   display: block;
   width: 60px;
-  margin-right: 30px;
 }
 
 #mrayakLogoBody{
@@ -66,9 +71,78 @@ body::-webkit-scrollbar-thumb:hover{
   position: relative;
   left: 50%;
   transform: translateX(-50%);
-  margin-bottom: 40px;
+  margin: 40px 0;
 }
 
 .ant-carousel{
   --ant-color-bg-container: #562F00;
+}
+
+.bestSellersTitle{
+  font-size: min(10vw, 70px);
+  color: #ff6644;
+  font-weight: bold;
+  letter-spacing: 10px;
+  margin: 6vw 0;
+}
+
+.ant-menu-light.ant-menu-horizontal > .ant-menu-item-selected::after,
+.ant-menu-light.ant-menu-horizontal > .ant-menu-submenu-selected::after {
+  border-bottom-color: #562f00;
+}
+
+.ant-menu-light.ant-menu-horizontal > .ant-menu-item:hover::after,
+.ant-menu-light.ant-menu-horizontal > .ant-menu-submenu:hover::after {
+  border-bottom-color: #FF9644;
+}
+
+.product-card{
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.product-card-image{
+  width: 100%;
+  aspect-ratio: 0.9;
+  object-fit: cover;
+  display: block;
+}
+
+.footer-content{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.footer-logo{
+  width: 100px;
+  display: block;
+}
+
+.footer-links{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.footer-link-circle{
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: #fff1e4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.footer-link-circle img{
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
 }
