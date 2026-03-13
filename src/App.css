@@ -314,9 +314,9 @@ body::-webkit-scrollbar-thumb:hover{
 }
 
 #mrayakLogoBody{
-  width: 30vw;
+  width: min(50vw, 400px);
   position: static;
-  margin: 40px auto;
+  margin: 0 auto 40px auto;
 }
 
 .ant-carousel{
@@ -327,6 +327,7 @@ body::-webkit-scrollbar-thumb:hover{
   width: min(80vw, 1100px);
   aspect-ratio: 3 / 1;
   margin-inline: auto;
+  margin-bottom: 40px;
 }
 
 .home-carousel .slick-list{
