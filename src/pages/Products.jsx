@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoaderData } from 'react-router-dom';
-import { useNavigate, useOutletContext } from 'react-router-dom';
-import { Alert, Button, Card, Flex } from 'antd';
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { Alert, Button, Card, Flex, Pagination, Select } from 'antd';
+
+const PRODUCTS_PER_PAGE = 8;
 
 function LazyCard({ style, children }) {
   const ref = useRef(null);
@@ -45,8 +47,118 @@ function LazyCard({ style, children }) {
 export default function Products() {
   const products = useLoaderData();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart } = useOutletContext();
   const displayProducts = Array.isArray(products) ? products : [];
+  const [filterBy, setFilterBy] = useState('all');
+  const [sortBy, setSortBy] = useState('default');
+  const pageFromQuery = Number(searchParams.get('page'));
+  const [currentPage, setCurrentPage] = useState(
+    Number.isInteger(pageFromQuery) && pageFromQuery > 0 ? pageFromQuery : 1
+  );
+
+  const parsePrice = (value) => {
+    const text = String(value ?? '').replace(',', '.');
+    const match = text.match(/-?\d+(\.\d+)?/);
+    const amount = Number(match?.[0] ?? 0);
+    return Number.isFinite(amount) ? amount : 0;
+  };
+
+  const getFamily = (product) => String(product?.title ?? '').trim().split(/\s+/)[0] ?? '';
+
+  const filterOptions = useMemo(() => {
+    return Array.from(new Set(displayProducts.map((product) => getFamily(product)).filter(Boolean)));
+  }, [displayProducts]);
+
+  const filterSelectOptions = useMemo(
+    () => [
+      { value: 'all', label: 'Tous les produits' },
+      ...filterOptions.map((option) => ({ value: option, label: option })),
+    ],
+    [filterOptions]
+  );
+
+  const sortSelectOptions = useMemo(
+    () => [
+      { value: 'default', label: 'Par defaut' },
+      { value: 'price-asc', label: 'Prix croissant' },
+      { value: 'price-desc', label: 'Prix decroissant' },
+      { value: 'name-asc', label: 'Nom A-Z' },
+      { value: 'name-desc', label: 'Nom Z-A' },
+    ],
+    []
+  );
+
+  const visibleProducts = useMemo(() => {
+    let next = [...displayProducts];
+
+    if (filterBy !== 'all') {
+      next = next.filter((product) => getFamily(product).toLowerCase() === filterBy.toLowerCase());
+    }
+
+    switch (sortBy) {
+      case 'price-asc':
+        next.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
+        break;
+      case 'price-desc':
+        next.sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
+        break;
+      case 'name-asc':
+        next.sort((a, b) => String(a.title ?? '').localeCompare(String(b.title ?? ''), 'fr'));
+        break;
+      case 'name-desc':
+        next.sort((a, b) => String(b.title ?? '').localeCompare(String(a.title ?? ''), 'fr'));
+        break;
+      default:
+        break;
+    }
+
+    return next;
+  }, [displayProducts, filterBy, sortBy]);
+
+  const totalPages = useMemo(
+    () => Math.max(1, Math.ceil(visibleProducts.length / PRODUCTS_PER_PAGE)),
+    [visibleProducts.length]
+  );
+
+  const paginatedProducts = useMemo(() => {
+    const startIndex = (currentPage - 1) * PRODUCTS_PER_PAGE;
+    const endIndex = startIndex + PRODUCTS_PER_PAGE;
+    return visibleProducts.slice(startIndex, endIndex);
+  }, [currentPage, visibleProducts]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterBy, sortBy]);
+
+  useEffect(() => {
+    const queryPage = Number(searchParams.get('page'));
+    const safeQueryPage = Number.isInteger(queryPage) && queryPage > 0 ? queryPage : 1;
+
+    if (safeQueryPage !== currentPage) {
+      setCurrentPage(safeQueryPage);
+    }
+  }, [searchParams, currentPage]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  useEffect(() => {
+    const nextParams = new URLSearchParams(searchParams);
+
+    if (currentPage <= 1) {
+      nextParams.delete('page');
+    } else {
+      nextParams.set('page', String(currentPage));
+    }
+
+    if (nextParams.toString() !== searchParams.toString()) {
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [currentPage, searchParams, setSearchParams]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -61,8 +173,45 @@ export default function Products() {
         />
       )}
 
+      {displayProducts.length > 0 && (
+        <div className="products-controls">
+          <div className="products-control-group">
+            <label className="products-control-label">Filtrer par</label>
+            <Select
+              className="products-control-select"
+              value={filterBy}
+              options={filterSelectOptions}
+              onChange={(value) => setFilterBy(value)}
+              popupClassName="products-select-dropdown"
+              listHeight={220}
+            />
+          </div>
+
+          <div className="products-control-group products-control-group-right">
+            <label className="products-control-label">Trier</label>
+            <Select
+              className="products-control-select"
+              value={sortBy}
+              options={sortSelectOptions}
+              onChange={(value) => setSortBy(value)}
+              popupClassName="products-select-dropdown"
+              listHeight={220}
+            />
+          </div>
+        </div>
+      )}
+
+      {displayProducts.length > 0 && visibleProducts.length === 0 && (
+        <Alert
+          message="Aucun produit ne correspond a ce filtre."
+          type="info"
+          showIcon
+          style={{ width: '100%', maxWidth: 560, marginBottom: 24 }}
+        />
+      )}
+
       <Flex gap={24} wrap justify='center' style={{ width: '100%' }}>
-        {displayProducts.map((product) => (
+        {paginatedProducts.map((product) => (
           <LazyCard key={`${product.id}-${product.title}`} style={{ width: 'min(86vw, 320px)' }}>
             <Card
               className="product-card"
@@ -112,6 +261,19 @@ export default function Products() {
           </LazyCard>
         ))}
       </Flex>
+
+      {visibleProducts.length > 0 && (
+        <Flex justify="center" style={{ width: '100%', marginTop: 26 }}>
+          <Pagination
+            className="products-pagination"
+            current={currentPage}
+            pageSize={PRODUCTS_PER_PAGE}
+            total={visibleProducts.length}
+            showSizeChanger={false}
+            onChange={(page) => setCurrentPage(page)}
+          />
+        </Flex>
+      )}
     </div>
   );
 }
