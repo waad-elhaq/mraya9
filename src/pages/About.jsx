@@ -46,6 +46,20 @@ export default function About() {
 					</a>
 				))}
 			</Flex>
+
+			<section style={{ width: '100%', marginTop: 34 }}>
+				<h3 style={{ color: '#562F00', marginBottom: 16 }}>Vous pouvez nous trouver ici !</h3>
+				<iframe
+					title="Emplacement Mraya9"
+					src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1233.7365455135725!2d10.13338304764092!3d36.80951013727528!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12fd3339886d4765%3A0x15530be2e4a95a67!2sMus%C3%A9e%20national%20du%20Bardo!5e0!3m2!1sfr!2stn!4v1773529228511!5m2!1sfr!2stn"
+					width="80%"
+					height="450"
+					style={{ border: 0, borderRadius: 16, maxWidth: 'min(94vw, 900px)', boxShadow: '0 12px 30px rgba(86, 47, 0, 0.14)' }}
+					allowFullScreen
+					loading="lazy"
+					referrerPolicy="no-referrer-when-downgrade"
+				/>
+			</section>
 		</section>
 	);
 }

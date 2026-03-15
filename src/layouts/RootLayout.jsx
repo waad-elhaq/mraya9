@@ -74,6 +74,31 @@ export default function RootLayout() {
     });
   }, []);
 
+  const updateCartItemQuantity = useCallback((productKey, quantity) => {
+    const safeQuantity = Number(quantity);
+    if (!Number.isFinite(safeQuantity)) {
+      return;
+    }
+
+    setCartItems((previous) => {
+      const normalizedKey = String(productKey);
+      return previous
+        .map((item) => {
+          const currentKey = String(item.id ?? item.title);
+          if (currentKey !== normalizedKey) {
+            return item;
+          }
+
+          return { ...item, quantity: Math.max(0, Math.floor(safeQuantity)) };
+        })
+        .filter((item) => (item.quantity ?? 0) > 0);
+    });
+  }, []);
+
+  const removeFromCart = useCallback((productKey) => {
+    setCartItems((previous) => previous.filter((item) => String(item.id ?? item.title) !== String(productKey)));
+  }, []);
+
   const cartCount = useMemo(
     () => cartItems.reduce((sum, item) => sum + (item.quantity ?? 1), 0),
     [cartItems]
@@ -225,7 +250,14 @@ export default function RootLayout() {
 
       <Content className="page-content">
         <div className="page-content-inner">
-          <Outlet context={{ addToCart, cartItems, cartCount, cartTotal }} />
+          <Outlet context={{
+            addToCart,
+            updateCartItemQuantity,
+            removeFromCart,
+            cartItems,
+            cartCount,
+            cartTotal,
+          }} />
         </div>
       </Content>
 

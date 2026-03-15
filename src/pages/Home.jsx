@@ -1,5 +1,6 @@
-import { useEffect, useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useOutletContext } from 'react-router-dom';
 import { Alert, Button, Card, Carousel, ConfigProvider, Flex, FloatButton, Space } from 'antd';
 import { createStyles } from 'antd-style';
 
@@ -80,6 +81,7 @@ function LazyCard({ style, children }) {
 export default function Home() {
 	const { styles } = useStyle();
 	const navigate = useNavigate();
+	const { addToCart } = useOutletContext();
 	const [loading, setLoading] = useState(true);
 	const [bestSellers, setBestSellers] = useState([]);
 	const [loadError, setLoadError] = useState('');
@@ -134,27 +136,14 @@ export default function Home() {
 		return () => mediaQuery.removeEventListener('change', updateTouchMode);
 	}, []);
 
-	const cardActions = useMemo(
-		() => [
-			<Button
-				key="show"
-				type="text"
-				icon={<img src="https://cdn-icons-png.flaticon.com/128/709/709612.png" alt="show" width="22" height="22" />}
-				onClick={() => navigate('/products')}
-			>
-				Voir
-			</Button>,
-			<Button
-				key="buy"
-				type="text"
-				icon={<img src="https://cdn-icons-png.flaticon.com/128/2420/2420157.png" alt="buy" width="22" height="22" />}
-				onClick={() => navigate('/purchase')}
-			>
-				Acheter
-			</Button>,
-		],
-		[navigate]
-	);
+	const openProductDetail = (productId) => {
+		navigate(`/products/${productId}`);
+	};
+
+	const buyProduct = (product) => {
+		addToCart(product);
+		navigate('/purchase', { state: { product } });
+	};
 
 	const handleWhatsappClick = () => {
 		window.open('https://wa.me/25027984', '_blank');
@@ -194,11 +183,42 @@ export default function Home() {
 				)}
 
 				{(loading ? [{ id: 's1' }, { id: 's2' }] : bestSellers).map((item) => (
-					<LazyCard key={item.id} style={{ flex: '1 1 min(80vw, 300px)', maxWidth: 'min(80vw, 300px)' }}>
+					<LazyCard key={item.id} style={{ flex: '1 1 min(86vw, 320px)', maxWidth: 'min(86vw, 320px)' }}>
 						<Card
 							className="product-card"
 							loading={loading}
-							actions={cardActions}
+							style={{ width: '100%', cursor: loading ? 'default' : 'pointer' }}
+							onClick={() => {
+								if (!loading) {
+									openProductDetail(item.id);
+								}
+							}}
+							actions={[
+								<Button
+									key="show"
+									type="text"
+									disabled={loading}
+									icon={<img src="https://cdn-icons-png.flaticon.com/128/709/709612.png" alt="show" width="22" height="22" />}
+									onClick={(event) => {
+										event.stopPropagation();
+										openProductDetail(item.id);
+									}}
+								>
+									Voir
+								</Button>,
+								<Button
+									key="buy"
+									type="text"
+									disabled={loading}
+									icon={<img src="https://cdn-icons-png.flaticon.com/128/2420/2420157.png" alt="buy" width="22" height="22" />}
+									onClick={(event) => {
+										event.stopPropagation();
+										buyProduct(item);
+									}}
+								>
+									Acheter
+								</Button>,
+							]}
 							cover={
 								!loading && (
 									<img
@@ -209,7 +229,6 @@ export default function Home() {
 									/>
 								)
 							}
-							style={{ width: '100%' }}
 						>
 							<Card.Meta
 								title={loading ? 'Chargement...' : item.title}
