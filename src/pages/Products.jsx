@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoaderData } from 'react-router-dom';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { Alert, Button, Card, Flex, Pagination, Select } from 'antd';
+import { Alert, Button, Card, Flex, Pagination, Select, Input } from 'antd';
 
 const PRODUCTS_PER_PAGE = 8;
 
@@ -52,6 +52,7 @@ export default function Products() {
   const displayProducts = Array.isArray(products) ? products : [];
   const [filterBy, setFilterBy] = useState('all');
   const [sortBy, setSortBy] = useState('default');
+  const [searchText, setSearchText] = useState('');
   const pageFromQuery = Number(searchParams.get('page'));
   const [currentPage, setCurrentPage] = useState(
     Number.isInteger(pageFromQuery) && pageFromQuery > 0 ? pageFromQuery : 1
@@ -96,6 +97,15 @@ export default function Products() {
       next = next.filter((product) => getFamily(product).toLowerCase() === filterBy.toLowerCase());
     }
 
+    if (searchText.trim() !== '') {
+      const search = searchText.trim().toLowerCase();
+      next = next.filter(
+        (product) =>
+          String(product.title ?? '').toLowerCase().includes(search) ||
+          String(product.description ?? '').toLowerCase().includes(search)
+      );
+    }
+
     switch (sortBy) {
       case 'price-asc':
         next.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
@@ -114,7 +124,7 @@ export default function Products() {
     }
 
     return next;
-  }, [displayProducts, filterBy, sortBy]);
+  }, [displayProducts, filterBy, sortBy, searchText]);
 
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(visibleProducts.length / PRODUCTS_PER_PAGE)),
@@ -175,28 +185,43 @@ export default function Products() {
 
       {displayProducts.length > 0 && (
         <div className="products-controls">
-          <div className="products-control-group">
-            <label className="products-control-label">Filtrer par</label>
-            <Select
-              className="products-control-select"
-              value={filterBy}
-              options={filterSelectOptions}
-              onChange={(value) => setFilterBy(value)}
-              popupClassName="products-select-dropdown"
-              listHeight={220}
+          <div className='controls-partition'>
+            <label className="products-control-label">Rechercher</label>
+            <Input.Search
+              className="products-control-search"
+              placeholder="Rechercher un produit..."
+              value={searchText}
+              onChange={e => setSearchText(e.target.value)}
+              allowClear
+              enterButton
+              style={{ width: '100%' }}
             />
           </div>
+          
+          <div className='products-selections'>
+            <div className='controls-partition'>
+              <label className="products-control-label">Filtrer par</label>
+              <Select
+                className="products-control-select"
+                value={filterBy}
+                options={filterSelectOptions}
+                onChange={(value) => setFilterBy(value)}
+                popupClassName="products-select-dropdown"
+                listHeight={220}
+              />
+            </div>
 
-          <div className="products-control-group products-control-group-right">
-            <label className="products-control-label">Trier</label>
-            <Select
-              className="products-control-select"
-              value={sortBy}
-              options={sortSelectOptions}
-              onChange={(value) => setSortBy(value)}
-              popupClassName="products-select-dropdown"
-              listHeight={220}
-            />
+            <div className='controls-partition' style={{alignItems: 'flex-end'}}>
+              <label className="products-control-label">Trier</label>
+              <Select
+                className="products-control-select"
+                value={sortBy}
+                options={sortSelectOptions}
+                onChange={(value) => setSortBy(value)}
+                popupClassName="products-select-dropdown"
+                listHeight={220}
+              />
+            </div>
           </div>
         </div>
       )}

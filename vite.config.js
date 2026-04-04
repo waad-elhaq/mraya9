@@ -4,4 +4,22 @@ import react from '@vitejs/plugin-react'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    proxy: {
+      '/api/callmebot': {
+        target: 'https://api.callmebot.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/callmebot/, ''),
+      },
+    },
+  },
+  preview: {
+    proxy: {
+      '/api/callmebot': {
+        target: 'https://api.callmebot.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/callmebot/, ''),
+      },
+    },
+  },
 })

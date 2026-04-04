@@ -1,37 +1,84 @@
-import { useMemo, useState } from 'react';
+
+import { useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { Button } from 'antd';
+import { Button, Modal, message as antdMessage } from 'antd';
+
 
 export default function Purchase() {
 	const navigate = useNavigate();
 	const { cartItems, cartCount, cartTotal, updateCartItemQuantity, removeFromCart } = useOutletContext();
 	const [customerName, setCustomerName] = useState('');
 	const [customerPhone, setCustomerPhone] = useState('');
+	const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+	const [orderSummary, setOrderSummary] = useState(null);
+	/** @type {{ VITE_MANAGER_PHONE?: string; VITE_CALLMEBOT_API_KEY?: string }} */
+	const env = import.meta.env;
+	const managerPhone = env.VITE_MANAGER_PHONE || '+21693189888';
+	const apiKey = env.VITE_CALLMEBOT_API_KEY || '5618056';
 
-	const whatsappLink = useMemo(() => {
-		const lines = ['Bonjour, je souhaite confirmer ma commande.'];
-
-		if (customerName.trim()) {
-			lines.push(`Nom: ${customerName.trim()}`);
+	const parsePriceValue = (value) => {
+		if (typeof value === 'number') {
+			return value;
 		}
-
-		if (customerPhone.trim()) {
-			lines.push(`Telephone: ${customerPhone.trim()}`);
+		if (typeof value !== 'string') {
+			return 0;
 		}
+		const normalized = value.replace(',', '.').replace(/[^\d.\-]/g, '');
+		const parsed = Number.parseFloat(normalized);
+		return Number.isFinite(parsed) ? parsed : 0;
+	};
 
-		if (cartItems.length > 0) {
-			lines.push('Articles:');
-			cartItems.forEach((item) => {
-				const quantity = item.quantity ?? 1;
-				lines.push(`- ${item.title} x${quantity} (${item.price})`);
-			});
-			lines.push(`Total: ${cartTotal.toFixed(2)} TND`);
-		} else {
-			lines.push('Mon panier est vide pour le moment.');
-		}
+	const finalizeOrderFlow = () => {
+		cartItems.forEach((item) => {
+			removeFromCart(item.id ?? item.title);
+		});
+		setCustomerName('');
+		setCustomerPhone('');
+		setIsOrderModalOpen(false);
+		navigate('/');
+	};
 
-		return `https://wa.me/25027984?text=${encodeURIComponent(lines.join('\n'))}`;
-	}, [cartItems, cartTotal, customerName, customerPhone]);
+		const sendOrderToWhatsApp = async () => {
+			if (!customerName.trim() || !customerPhone.trim()) {
+				antdMessage.error('Veuillez remplir le nom et le téléphone.');
+				return;
+			}
+
+			// Format WhatsApp order message
+			const orderNumber = Math.floor(Math.random() * 900000 + 100000); // simple random ref
+			const formattedItems = cartItems.map(item =>
+				`▸ ${item.title}\n${item.quantity ?? 1} (qté) × ${item.price} DT = ${(parsePriceValue(item.price) * (item.quantity ?? 1)).toFixed(2)} DT`
+			).join('\n\n');
+
+			const text = `📦 NOUVELLE COMMANDE 📦\n\nRéférence: ${orderNumber}\nClient: ${customerName}\nTéléphone: ${customerPhone}\nDate: ${new Date().toLocaleString('fr-FR')}\nTotal: ${cartTotal.toFixed(2)} DT\n\nDétails:\n${formattedItems}`;
+
+			const url = `/api/callmebot/whatsapp.php?phone=${encodeURIComponent(managerPhone)}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(apiKey)}`;
+
+			try {
+				const response = await fetch(url);
+				if (response.ok) {
+					setOrderSummary({
+						orderNumber,
+						date: new Date().toLocaleString('fr-FR'),
+						customerName,
+						customerPhone,
+						total: cartTotal,
+						items: cartItems.map((item) => ({
+							id: item.id ?? item.title,
+							title: item.title,
+							quantity: item.quantity ?? 1,
+							priceText: item.price,
+							lineTotal: parsePriceValue(item.price) * (item.quantity ?? 1),
+						})),
+					});
+					setIsOrderModalOpen(true);
+				} else {
+					antdMessage.error("Une erreur est survenue lors de la confirmation de votre commande. Merci de réessayer.");
+				}
+			} catch (error) {
+				antdMessage.error("Une erreur est survenue lors de la confirmation de votre commande. Merci de réessayer.");
+			}
+		};
 
 	return (
 		<section className="purchase-page">
@@ -123,14 +170,46 @@ export default function Purchase() {
 				/>
 			</div>
 
-			<Button
-				type="default"
-				className="purchase-confirm-button"
-				disabled={cartItems.length === 0}
-				onClick={() => window.open(whatsappLink, '_blank')}
+
+						<Button
+							type="default"
+							className="purchase-confirm-button"
+							disabled={cartItems.length === 0}
+							onClick={sendOrderToWhatsApp}
+						>
+							Confirmer
+						</Button>
+
+			<Modal
+				title="Commande confirmée"
+				open={isOrderModalOpen}
+				onOk={finalizeOrderFlow}
+				onCancel={finalizeOrderFlow}
+				okText="Retour à l'accueil"
+				cancelButtonProps={{ style: { display: 'none' } }}
 			>
-				Confirmer
-			</Button>
+				{orderSummary && (
+					<div>
+						<p><strong>Numéro de commande:</strong> {orderSummary.orderNumber}</p>
+						<p><strong>Date:</strong> {orderSummary.date}</p>
+						<p><strong>Client:</strong> {orderSummary.customerName}</p>
+						<p><strong>Téléphone:</strong> {orderSummary.customerPhone}</p>
+						<p><strong>Total:</strong> {orderSummary.total.toFixed(2)} DT</p>
+						<div>
+							<strong>Détails:</strong>
+							<ul>
+								{orderSummary.items.map((item) => (
+									<li key={String(item.id)}>
+										{item.title} x{item.quantity} ({item.priceText}) = {item.lineTotal.toFixed(2)} DT
+									</li>
+								))}
+							</ul>
+						</div>
+						<p><strong>Veuillez garder votre numéro de commande.</strong></p>
+						<p>Si l'administration de Mraya9 ne vous contacte pas après 1 heure, vous pouvez appeler pour une réclamation.</p>
+					</div>
+				)}
+			</Modal>
 
 			<button type="button" className="purchase-continue-link" onClick={() => navigate('/products')}>
 				CONTINUER MES ACHATS
